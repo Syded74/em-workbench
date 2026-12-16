@@ -1,21 +1,25 @@
-# E/M Workbench
+# MDM Workbench
 
-A lightweight, single-file educational decision-support tool for evaluation and management (E/M) coding.
+Static E/M medical decision-making worksheet. No build step, runtime dependencies, backend, or external API.
 
-## Use
+## GitHub Pages
 
-Open [index.html](./index.html) directly in a modern browser, or access the GitHub Pages site when Pages is enabled. No build step, API key, database, installation, or network connection is required for the app itself.
+The site is served from the repository root. Open https://syded74.github.io/em-workbench/ after GitHub Pages deploys the latest main branch.
 
-The guided workflow moves through **Problem → Data → Risk → Overall MDM → Encounter → Time → CPT result**, with contextual chart-reading tips, a searchable coding reference, and a Quick mode.
+## Files
 
-## Privacy
+- `index.html` — application structure and privacy notice.
+- `styles.css` — responsive styling with system-font fallbacks.
+- `app.js` — guided workflow, calculation logic and coding references.
 
-**Do not enter, paste, upload, or store protected health information (PHI) in this application.** It is intended for fictional training cases and generic coding criteria. The application does not collect or transmit patient reports; calculations execute in the browser without a backend. A publicly hosted website is not, by itself, HIPAA-compliant or approved for use with real charts. Follow employer policies and use only authorized systems for actual patient records.
+The user-supplied archive also included bundled font files. This deployment uses system fonts instead of bundling those binary assets; all functional source modules and the overall design are included.
 
-## Clinical and coding limitations
+## Usage
 
-This is an **educational prototype, not a certified coding, compliance, or claims submission system**. Check the applicable CPT edition, CMS/Medicare rules, payer-specific guidance, medical necessity, and supporting documentation before assigning billable codes. Some examples and simplified criteria do not cover every exception. Do not use calculated results as a substitute for qualified review.
+Start with Problem, proceed to Data and Risk, review Overall MDM, then select the Encounter, Time and CPT result. Use Guided mode for chart navigation help or Quick mode for concise entry.
 
-## Hosting
+## Privacy and coding limitations
 
-To publish with GitHub Pages, go to **Settings → Pages**, select **Deploy from a branch**, then **main** and **/(root)**. The expected site URL is https://syded74.github.io/em-workbench/ after successful publishing.
+**Do not enter, paste or store PHI or real patient identifiers.** This educational application is not approved as a HIPAA-compliant medical records system. It has no upload, tracking, backend, or persistent storage. Use generic findings and fictional practice reports only, and follow employer policies.
+
+**Educational prototype, not a certified coding or claims-submission system.** Check the applicable CPT edition, CMS guidance, payer policies, documentation and medical necessity. The rules have not undergone independent clinical coding validation.
