@@ -3,18 +3,124 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src 'none'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="description" content="Educational E/M medical decision making worksheet.">
 <title>MDM Workbench</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="styles.css">
-<script src="app.js" defer></script>
+<style>
+:root{
+  --cream:#f4efe3; --white:#fffdf8; --ink:#141310; --muted:#5c574d; --rule:#cfc7b4;
+  --type:"Courier New",monospace;
+  --text:system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:1360px;padding:0 32px;background:var(--cream);color:var(--ink);font:15px/1.6 var(--text)}
+h1,h2,h3{font-family:var(--type);line-height:1.2}
+h1{margin:0;font-size:34px;letter-spacing:-.01em}
+h2{margin:0 0 20px;font-size:28px}
+h3{margin:28px 0 10px;font-size:17px;border-bottom:1px solid var(--rule);padding-bottom:6px}
+small{color:var(--muted);font-size:13px;line-height:1.5}
+
+.masthead{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:flex-end;padding:30px 0 18px;border-bottom:4px double var(--ink)}
+.masthead p{margin:4px 0 0;color:var(--muted);font-family:var(--type)}
+.tools{display:flex;gap:8px}
+
+button,select,input{font:inherit;color:inherit;border-radius:0}
+button{cursor:pointer;background:transparent;border:1px solid var(--ink);padding:8px 16px;font-family:var(--type);font-weight:700}
+button:hover:not(:disabled){background:var(--ink);color:var(--cream)}
+button:disabled{opacity:.35;cursor:default}
+button.primary,#mode[aria-pressed="true"],#study[aria-pressed="true"]{background:var(--ink);color:var(--cream)}
+button.primary:hover:not(:disabled){background:#3a362e}
+button.link{border:0;padding:4px 0;text-decoration:underline;font-weight:400}
+button.link:hover:not(:disabled){background:transparent;color:var(--ink);text-decoration-thickness:2px}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+
+.summary{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--ink)}
+.summary .tile{padding:12px 16px;border-left:1px solid var(--rule)}
+.summary .tile:first-child{border-left:0;padding-left:0}
+.summary .tile:last-child{background:var(--ink);color:var(--cream)}
+.summary .tile:last-child small{color:var(--rule)}
+.summary small{display:block}
+.summary b{font:700 19px/1.4 var(--type)}
+.summary .pending b{font-weight:400;opacity:.65}
+
+main{display:grid;grid-template-columns:200px minmax(0,1fr) 290px;gap:28px;padding:28px 0;align-items:start}
+nav button{display:flex;gap:12px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--rule);padding:11px 8px;font-weight:400}
+nav button span{opacity:.6}
+nav button.active,nav button.active:hover{background:var(--ink);color:var(--cream);font-weight:700}
+article{background:var(--white);border:1px solid var(--ink);padding:32px 36px;min-height:520px}
+.kicker{margin:0 0 4px;font-family:var(--type);color:var(--muted)}
+aside{border-top:4px solid var(--ink);padding-top:14px}
+aside h2{font-size:17px;margin-bottom:12px}
+.note{color:var(--muted);font-size:13px;margin:8px 0}
+#refs{max-height:620px;overflow:auto}
+.ref{padding:11px 0;border-bottom:1px solid var(--rule)}
+.ref b{display:block;font:700 14px/1.4 var(--type)}
+
+.hint{border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:12px 0;margin:0 0 22px;color:var(--muted);font-size:14px}
+.hint b{color:var(--ink)}
+h3+select+.hint{margin:8px 0 4px;border-top:0}
+.choice{display:block;padding:11px 4px 11px 30px;border-bottom:1px solid var(--rule);cursor:pointer;position:relative}
+.choice input{position:absolute;left:4px;top:15px;width:15px;height:15px;margin:0;accent-color:var(--ink)}
+.choice:has(input:checked){background:var(--cream);box-shadow:inset 3px 0 var(--ink)}
+.choice small{display:block}
+.choice b{font:400 13px var(--type);color:var(--muted)}
+select,input[type=number],input[type=search]{width:100%;padding:10px 12px;background:var(--white);border:1px solid var(--ink)}
+label.field{display:block;margin:14px 0}
+article>#content>select+select{margin-top:10px}
+
+#content .tile{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between;align-items:baseline;border:1px solid var(--ink);border-bottom:0;padding:16px 18px}
+#content .tile+.tile{border-bottom:1px solid var(--ink)}
+#content .tile b{font:700 24px var(--type)}
+.result{font:700 44px/1.2 var(--type);margin:8px 0 12px;padding-bottom:12px;border-bottom:4px double var(--ink)}
+.warn{border:1px dashed var(--ink);padding:14px;margin:12px 0}
+#notice{margin:16px 0 0;font:700 14px var(--type)}
+#notice:empty{display:none}
+.actions{display:flex;justify-content:space-between;gap:8px;margin-top:32px;padding-top:18px;border-top:1px solid var(--ink)}
+footer{border-top:4px double var(--ink);padding:16px 0 32px;color:var(--muted);font-size:12px}
+.quick .hint,.quick .choice small{display:none}
+
+@media(max-width:1050px){
+  main{grid-template-columns:180px minmax(0,1fr)}
+  aside{grid-column:1/-1}
+}
+@media(max-width:680px){
+  body{padding:0 16px}
+  h1{font-size:27px}
+  .summary{grid-template-columns:repeat(2,1fr)}
+  .summary .tile,.summary .tile:first-child{padding:10px 12px;border-bottom:1px solid var(--rule)}
+  main{grid-template-columns:minmax(0,1fr);gap:16px;padding:16px 0}
+  nav{display:flex;overflow-x:auto}
+  nav button{width:auto;white-space:nowrap;flex:none}
+  article{padding:20px 16px;min-height:0}
+}
+.tools{flex-wrap:wrap}
+input[type=text],textarea{width:100%;padding:10px 12px;background:var(--white);border:1px solid var(--ink);font:inherit;color:inherit;border-radius:0}
+textarea{margin-top:12px;font:13px/1.5 var(--type)}
+input[type=checkbox]{accent-color:var(--ink)}
+.test{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,auto);gap:4px 16px;padding:8px 0;border-bottom:1px solid var(--rule);font-size:14px}
+.test label{white-space:nowrap;cursor:pointer}
+.calls{display:flex;flex-wrap:wrap;gap:8px}
+.call{font:700 15px var(--type)}
+.traps{margin:18px 0;border:1px solid var(--rule);padding:10px 14px}
+.traps summary{cursor:pointer;font:700 14px var(--type)}
+.traps ul{padding-left:18px;margin:8px 0 0}
+.rules{border-left:3px solid var(--ink);padding-left:12px;font-size:13px;color:var(--muted)}
+@media(max-width:680px){.test{grid-template-columns:repeat(3,auto)}.test b{grid-column:1/-1}}
+
+.evidence{margin:8px 0 10px;padding:12px 12px 12px 34px;border:1px solid #9b8b70;background:#fff9e9}
+.evidence:has(input:checked){border-color:#3d6a45;background:#ecf5ec}
+.notice-source{border-left:3px solid var(--ink);padding:12px;margin:10px 0;background:#efe8d8}
+input[type=date]{padding:10px 12px;background:var(--white);border:1px solid var(--ink);font:inherit;max-width:100%}
+
+</style>
+
 </head>
 <body>
 <header class="masthead">
   <div>
     <h1>MDM Workbench</h1>
-    <p>Clinical coding decision support · v2.0 · study guide</p>
+    <p>Clinical coding decision support · v2.1 · evidence-first coding review</p>
   </div>
   <div class="tools">
     <button id="study" aria-pressed="true">Decide first: on</button>
@@ -37,7 +143,185 @@
     <div id="refs"></div>
   </aside>
 </main>
-<footer>Educational prototype · No uploads, tracking or persistent storage. Do not enter PHI. Use only with employer approval. Verify current CPT, CMS and payer requirements before billing. Rules are paraphrased and not independently validated against the current licensed CPT edition.</footer>
+<footer>Educational prototype · No uploads, tracking or persistent storage. Do not enter PHI. Use only with employer approval. Verify current CPT, CMS and payer requirements before billing. 2026 educational rule scope only; independent licensed CPT/payer review required.</footer>
 <noscript><p>This tool needs JavaScript.</p></noscript>
+<script>
+/* E/M Workbench educational logic, 2026-only. No PHI. */
+(function (root) {
+  'use strict';
+  const levelNames = ['Straightforward', 'Low', 'Moderate', 'High'];
+  const codes = {
+    ed: [99282, 99283, 99284, 99285],
+    newOffice: [99202, 99203, 99204, 99205],
+    establishedOffice: [99212, 99213, 99214, 99215],
+    initialHospital: [99221, 99221, 99222, 99223],
+    subsequentHospital: [99231, 99231, 99232, 99233],
+    sameDay: [99234, 99234, 99235, 99236]
+  };
+  const times = {
+    newOffice: [15, 30, 45, 60],
+    establishedOffice: [10, 20, 30, 40],
+    initialHospital: [40, 55, 75],
+    subsequentHospital: [25, 35, 50],
+    sameDay: [45, 70, 85]
+  };
+  function problemLevel(selections, ranks) {
+    if (!selections.length) return null;
+    const maximum = Math.max(...selections.map(i => ranks[i]));
+    return Math.max(maximum, selections.filter(i => i === 0).length >= 2 ? 1 : 0,
+      selections.filter(i => i === 4).length >= 2 ? 2 : 0);
+  }
+  function dataLevel(tests, notes, historian, interpretation, discussion) {
+    const count = tests + notes + Number(historian);
+    const category1 = count >= 3;
+    const categories = Number(category1) + Number(interpretation) + Number(discussion);
+    if (categories >= 2) return 3;
+    if (categories === 1) return 2;
+    return tests + notes >= 2 || historian ? 1 : 0;
+  }
+  function overallMDM(problem, data, risk) {
+    if ([problem, data, risk].some(x => x == null)) return null;
+    return [problem, data, risk].sort((a, b) => a - b)[1];
+  }
+  function timeCode(family, mins) {
+    if (!Number.isInteger(mins) || mins < 0 || !times[family]) return null;
+    const threshold = times[family];
+    let i = threshold.filter(x => mins >= x).length - 1;
+    if (i < 0) return null;
+    // Both lower levels of initial/subsequent/same-day hospital care map to the same code.
+    return family === 'initialHospital' || family === 'subsequentHospital' || family === 'sameDay'
+      ? [...new Set(codes[family])][i] : codes[family][i];
+  }
+  function sameDayEligible(payer, stayHours, admissionAndDischargeVerified) {
+    if (!admissionAndDischargeVerified || !Number.isFinite(stayHours) || stayHours < 0) return false;
+    // Medicare 8h–<24h rule; other payers require specific, independently verified rules.
+    return payer === 'medicare' && stayHours >= 8 && stayHours < 24;
+  }
+  function criticalCareCode(minutes, payer) {
+    if (!Number.isInteger(minutes) || minutes < 30) return null;
+    const firstAdditional = payer === 'medicare' ? 104 : payer === 'cpt' ? 75 : null;
+    if (firstAdditional === null) return null;
+    if (minutes < firstAdditional) return '99291';
+    return '99291 + ' + (1 + Math.floor((minutes - firstAdditional) / 30)) + ' × 99292';
+  }
+  function validDate(date) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return false;
+    const t = new Date(date + 'T00:00:00Z');
+    return !Number.isNaN(t.getTime()) && t.toISOString().slice(0, 10) === date;
+  }
+  function supported2026(date) { return validDate(date) && date >= '2026-01-01' && date <= '2026-12-31'; }
+  root.EMRules = {levelNames, problemLevel, dataLevel, overallMDM, timeCode,
+    sameDayEligible, criticalCareCode, validDate, supported2026};
+  if (typeof module !== 'undefined' && module.exports) module.exports = root.EMRules;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+</script>
+<script>
+const $=id=>document.getElementById(id), L=['Straightforward','Low','Moderate','High'], R=['Minimal','Low','Moderate','High'], steps=['Problem','Data','Risk','Overall MDM','Encounter','Time','CPT result'];
+const problems=[['Minor / self-limited',0,'Expected to resolve with little intervention.'],['Acute uncomplicated illness or injury',1,'Low morbidity risk; expected recovery.'],['Stable acute illness',1,'Treated, improved and clinically stable.'],['Uncomplicated acute illness requiring inpatient/observation care',1,'Hospital care does not itself make the problem complicated.'],['Stable chronic illness',1,'Meeting individualized treatment goals.'],['Chronic exacerbation, progression or treatment side effects',2,'Documented worsening or adverse effects addressed.'],['Undiagnosed new problem with uncertain prognosis',2,'Potential significant morbidity if untreated; not simply unknown diagnosis.'],['Acute illness with systemic symptoms',2,'Significant morbidity risk without treatment; mild fever alone is insufficient.'],['Acute complicated injury',2,'Complex evaluation or treatment, other systems or significant morbidity risk.'],['Severe chronic exacerbation, progression or side effects',3,'Severe worsening with significant morbidity risk.'],['Threat to life or bodily function',3,'Credible near-term threat addressed; negative workup does not automatically downgrade.']];
+const risks=[['Minimal-risk management',0,'Reassurance or simple supportive care when minimal risk.'],['Low-risk diagnostic testing or treatment',1,'Routine OTC management or uncomplicated supportive treatment, when low risk.'],['Prescription drug management',2,'Active start, stop, adjustment or evaluated continuation; not medication history alone.'],['Minor surgery with identified risk factors',2,'Document patient or procedure risk factors.'],['Elective major surgery without identified risk factors',2,'Decision regarding major elective surgery.'],['Significant SDOH limitation',2,'Social factors must significantly limit diagnosis or treatment.'],['Intensive drug toxicity monitoring',3,'Monitoring for serious adverse effects, not merely effectiveness.'],['Elective major surgery with identified risk factors',3,'Document the specific risk factors.'],['Emergency major surgery',3,'Decision regarding emergency major operation.'],['Hospitalization or escalation of hospital-level care',3,'Substantive decision; routine discharge alone does not qualify.'],['Limit resuscitation or de-escalate due to poor prognosis',3,'Actual decision, not merely existing DNR status.'],['Parenteral controlled substance management',3,'Both controlled drug and injection/infusion route required.']];
+const families=[['ED',[99282,99283,99284,99285],[]],['New office',[99202,99203,99204,99205],[15,30,45,60]],['Established office',[99212,99213,99214,99215],[10,20,30,40]],['Initial inpatient / observation',[99221,99221,99222,99223],[40,55,75]],['Subsequent inpatient / observation',[99231,99231,99232,99233],[25,35,50]],['Same-day admission and discharge',[99234,99234,99235,99236],[45,70,85]],['Hospital discharge',[],[]],['Critical care',[],[]]];
+let s,step=0,quick=false;
+const SOURCE_AM='https://www.ama-assn.org/practice-management/cpt/cpt-evaluation-and-management';
+const SOURCE_CMS='https://www.cms.gov/files/document/mln006764-evaluation-management-services.pdf';
+function reset(){s={p:[],r:[],pe:[],rEvidence:{},dataEvidence:{tests:false,notes:false,h:false,i:false,d:false},tests:0,notes:0,h:false,i:false,d:false,done:[false,false,false],family:'',time:'',timeVerified:false,eligible:false,stayHours:'',payer:'medicare',date:'2026-12-16',t:{},mine:[null,null,null,null]};step=0;render()}
+function pLevel(){if(!s.p.length||s.p.some((_,i)=>!s.pe[i]))return null;return EMRules.problemLevel(s.p,problems.map(x=>x[1]))}
+function dLevel(){const T=nTests();if((T>0&&!s.dataEvidence.tests)||(s.notes>0&&!s.dataEvidence.notes)||(s.h&&!s.dataEvidence.h)||(s.i&&!s.dataEvidence.i)||(s.d&&!s.dataEvidence.d))return null;return EMRules.dataLevel(T,s.notes,s.h,s.i,s.d)}
+function rLevel(){return s.r.length&&s.r.every(i=>s.rEvidence[i])?Math.max(...s.r.map(i=>risks[i][1])):null}
+function values(){return [s.done[0]?pLevel():null,s.done[1]?dLevel():null,s.done[2]?rLevel():null]}
+function overall(){const v=values();return EMRules.overallMDM(...v)}
+function hint(where,what){return `<div class="hint"><b>Where to look</b><br>${where}<br><b>What to establish</b><br>${what}</div>`}
+function check(key,label,desc=''){return `<label class="choice"><input type="checkbox" ${s[key]?'checked':''} data-change="flag" data-key="${key}">${label}<small>${desc}</small></label>`}
+function num(key,label){return `<label class="field">${label}<input type="number" min="0" max="100" value="${s[key]}" data-change="count" data-key="${key}"></label>`}
+function opts(arr,selected){return arr.map((x,i)=>`<option value="${i}" ${String(i)===String(selected)?'selected':''}>${x}</option>`).join('')}
+function render(){document.body.classList.toggle('quick',quick);$('nav').innerHTML=steps.map((x,i)=>`<button class="${i===step?'active':''}" data-click="step" data-i="${i}" ${i===step?'aria-current="step"':''}><span>${String(i+1).padStart(2,'0')}</span>${x}</button>`).join('');let v=values(),o=overall();$('summary').innerHTML=['Problem','Data','Risk','Overall'].map((x,i)=>`<div class="tile ${shown(i,[...v,o][i])===null?'pending':''}"><small>${x}</small><b>${shown(i,[...v,o][i])===null?(study&&[...v,o][i]!==null?'Your call?':'Pending'):(i===2?R:L)[[...v,o][i]]}</b></div>`).join('');let h=`<p class="kicker">Step ${step+1} of 7</p><h2>${steps[step]}</h2>`;
+if(step===0){h+=hint('HPI → Assessment → MDM → Plan','Identify each condition actually evaluated or managed. Do not count a condition merely listed in history.');h+='<button data-click="add">+ Add addressed problem</button>';s.p.forEach((p,i)=>{h+=`<h3>Problem ${i+1}</h3><select aria-label="Problem ${i+1}" data-change="problem" data-i="${i}">${opts(problems.map(x=>x[0]),p)}</select><div class="hint">${problems[p][2]}<br>${hide(0)?'':`Individual level: <b>${L[problems[p][1]]}</b>`}</div><label class="choice evidence"><input type="checkbox" data-change="pe" data-i="${i}" ${s.pe[i]?'checked':''}>I verified this problem was addressed and the chosen criterion is supported by the assessment/MDM.<small>Do not use a problem listed only in past history. Do not copy chart text or patient identifiers here.</small></label><button class="link" data-click="remove" data-i="${i}">Remove</button>`});h+=verdict(0,pLevel(),L)+traps(0);}
+if(step===1){h+=hint('Orders → Results → HPI → MDM → Consultations','Count unique tests and external sources. Order and review of the same test count once; panels count once. Exclude separately reported tests by the reporting clinician where applicable.');h+=picker()+num('tests','Other unique tests not listed above')+num('notes','Unique external note sources')+check('h','Necessary independent historian','Not merely a translator or accompanying person.')+check('i','Independent interpretation','Own interpretation of qualifying test performed by another clinician; not separately reported.')+check('d','External professional discussion','Interactive management or interpretation discussion; not merely referral.');h+='<h3>Confirm supporting documentation</h3><p class="note">Check only the evidence types you used. Never enter patient identifiers.</p>';[['tests',nTests()>0,'Unique tests reviewed for distinct CPT-defined tests, duplicated orders/results and separately reported interpretation.'],['notes',s.notes>0,'Each external note counted from a distinct qualifying source.'],['h',s.h,'Historian was necessary for the assessment, not a routine companion or interpreter.'],['i',s.i,'Provider documented their own qualifying interpretation, not simply a radiology report review; not separately reported.'],['d',s.d,'Two-way qualifying discussion with an external physician/QHP or appropriate source documented; not merely a referral.']].forEach(([key,active,label])=>{if(active)h+=`<label class="choice evidence"><input type="checkbox" data-change="de" data-key="${key}" ${s.dataEvidence[key]?'checked':''}>${label}</label>`});h+=`${hide(1)?'':`<h3>Category checks</h3>Category 1: ${nTests()+s.notes+Number(s.h)} items (3 needed for Moderate or High)<br>Category 2: ${s.i?'Met':'Not met'}<br>Category 3: ${s.d?'Met':'Not met'}`}${verdict(1,dLevel(),L)}${traps(1)}<small>Low: two qualifying tests/notes or necessary historian. Moderate: one of three categories. High: two categories.</small>`;}
+if(step===2){h+=hint('Medication orders → MDM → Plan → Procedures → Disposition','Identify actual management decisions, medication route and patient-specific risks. Select all supported criteria.');h+=risks.map((r,i)=>`<label class="choice"><input type="checkbox" ${s.r.includes(i)?'checked':''} data-change="risk" data-i="${i}">${r[0]} ${hide(2)?'':`<b>· ${R[r[1]]}</b>`}<small>${r[2]}</small></label>${s.r.includes(i)?`<label class="choice evidence"><input type="checkbox" data-change="re" data-i="${i}" ${s.rEvidence[i]?'checked':''}>I verified the provider's management decision, qualifying risk factors, and documentation support this criterion.<small>${r[2]} A medication list alone, an unperformed procedure, or an unconsidered admission does not qualify.</small></label>`:''}`).join('');h+=`${verdict(2,rLevel(),R)}${traps(2)}<small>Examples are not exhaustive. Consider other patient-specific management risks.</small>`;}
+if(step===3){h+='<div class="notice-source">This decision uses the 2026 E/M rules, not an automatically updated code book. Validate each criterion before using a code.</div>';h+=hint('Review your selected evidence','Two of three elements must meet or exceed the overall level. The middle level is the result.');if(o===null)h+='<div class="result">Incomplete</div><p>Confirm Problem, Data and Risk first.</p>';else h+=verdict(3,o,L)+(hide(3)?'':why(v,o));if(o!==null&&!hide(3))h+=`${v.filter(x=>x>=o).length} elements meet or exceed ${L[o]}.<h3>Supporting criteria</h3>Problem: ${s.p.map(i=>problems[i][0]).join('; ')}<br>Data: ${nTests()} tests, ${s.notes} sources${s.h?', historian':''}${s.i?', independent interpretation':''}${s.d?', external discussion':''}<br>Risk: ${s.r.map(i=>risks[i][0]).join('; ')}`;}
+if(step===4){h+=`<label class="field">Date of service (2026 reference only)<input type="date" data-change="date" value="${s.date}"></label>${EMRules.supported2026(s.date)?'':'<div class="warn">The selected service date is outside the validated 2026 reference scope. CPT results will be blocked.</div>'}`;h+=hint('Encounter header → Admission status → Prior services → Disposition','New office patient generally has no professional service from same clinician or same group and specialty/subspecialty in preceding 3 years. Initial/subsequent hospital care depends on applicable clinician/group rules.');h+=`<select aria-label="Encounter type" data-change="family"><option value="">Select encounter</option>${opts(families.map(x=>x[0]),s.family)}</select>`;if(s.family==='5')h+=`<label class="field">Hospital stay duration (hours, not provider E/M time)<input type="number" min="0" max="100" step="0.25" data-change="stay" value="${s.stayHours}"></label><p class="note">Same-day Medicare rules: 8 to less than 24 hours. Below 8 hours, initial hospital service codes may apply instead. Verify status and services.</p>`+check('eligible','Both admission and discharge services documented and performed by the reporting clinician','Same date, documented time span, and Medicare 8-to-<24-hour requirement checked.');if(s.family==='7')h+=check('eligible','Critical illness and qualifying critical care verified','High MDM or ICU location alone is insufficient.');}
+if(step===5){let f=s.family===''?null:families[Number(s.family)];h+=hint('Time statement → Discharge note → Critical care documentation','Count qualifying clinician time on the encounter date; exclude separately billed procedures, waiting and staff-only time.');if(!f)h+='Select encounter first.';else if(s.family==='0')h+='<div class="warn">Routine ED services cannot be selected by time.</div>';else{h+=`<label class="field">Documented qualifying ${s.family==='6'?'discharge':s.family==='7'?'critical care':'total E/M'} minutes<input type="number" min="0" max="1440" value="${s.time}" data-change="time"></label>`;if(s.time!=='')h+=`<label class="choice evidence"><input type="checkbox" data-change="timeverified" ${s.timeVerified?'checked':''}>The total time is documented and limited to qualifying physician/QHP activities; staff time, separately billed procedures, waiting, and other dates are excluded.</label>`;if(s.family==='7')h+=`<select aria-label="Payer rule" data-change="payer"><option value="medicare" ${s.payer==='medicare'?'selected':''}>Medicare</option><option value="cpt" ${s.payer==='cpt'?'selected':''}>CPT</option></select>`;if(f[2].length)h+='<h3>Minimum time thresholds</h3>'+f[2].map((m,i)=>`${[...new Set(f[1])][i]} — ${m} min`).join('<br>');}}
+if(step===6){
+  let f=s.family===''?null:families[Number(s.family)],t=s.time===''?null:Number(s.time),md=null,tc=null;
+  const dateOK=EMRules.supported2026(s.date),stay=Number(s.stayHours),sameOK=EMRules.sameDayEligible('medicare',s.stayHours===''?NaN:stay,s.eligible);
+  const verified=values().every(x=>x!==null);
+  const famKeys=['ed','newOffice','establishedOffice','initialHospital','subsequentHospital','sameDay'];
+  if(f&&dateOK){
+    if(f[1].length&&o!==null&&verified)md=f[1][o];
+    if(t!==null&&s.timeVerified&&f[2].length)tc=EMRules.timeCode(famKeys[Number(s.family)],t);
+    if(s.family==='5'&&!sameOK)md=tc=null;
+    if(s.family==='6'&&t!==null&&s.timeVerified)tc=t<=30?99238:99239;
+    if(s.family==='7'&&s.eligible&&s.timeVerified&&t!==null)tc=EMRules.criticalCareCode(t,s.payer);
+  }
+  h+=`<h3>${f?f[0]:'Encounter not selected'}</h3><div class="tile">MDM-supported base code <b>${md??'Not established / not applicable'}</b></div><div class="tile">Time-supported code <b>${tc??'Not established / not applicable'}</b></div>`;
+  const warnings=[];
+  if(!dateOK)warnings.push('Outside 2026 supported date range: code selection blocked until coding rules for that year are validated.');
+  if(!f)warnings.push('Choose the correct encounter type.');
+  if(f&&Number(s.family)<=5&&!verified)warnings.push('Problem, Data and Risk must have documented supporting evidence before issuing an MDM-based code.');
+  if(t!==null&&!s.timeVerified&&Number(s.family)!==0)warnings.push('Document and verify qualifying clinician time before using time-based coding.');
+  if(s.family==='5'&&!sameOK)warnings.push('Same-day admission/discharge: Medicare requires 8 to less than 24 hours and qualifying admission/discharge services. Below 8 hours, review initial care codes 99221–99223; do not assign 99234–99236.');
+  if(s.family==='7'&&!s.eligible)warnings.push('Critical care requires qualifying critical illness and actual critical care; high MDM/ICU location alone do not establish eligibility.');
+  if(warnings.length)h+='<h3>Evidence review needed</h3>'+warnings.map(w=>`<div class="warn">${w}</div>`).join('');
+  h+='<h3>Final verification</h3><div class="warn">This is a 2026 educational decision-support prototype, not a claim-submission tool. Confirm current AMA CPT, Medicare, payer policies, medical necessity, and documentation. Prolonged services, 99211 and 99281 are not calculated. Do not enter any patient information.</div>';
+  h+=`<p class="rules">${NEWYEAR}</p><button data-click="copy">Copy generic criteria summary</button><textarea id="out" readonly hidden rows="12" aria-label="Summary"></textarea>`;
+  window.codes=[md,tc];
+}
+const at=document.activeElement,a=at&&at.dataset,sel=a&&(a.change||a.click)?`[data-${a.change?'change':'click'}="${a.change||a.click}"]`+(a.i?`[data-i="${a.i}"]`:'')+(a.key?`[data-key="${a.key}"]`:''):'';$('content').innerHTML=h;$('back').disabled=step===0;$('next').textContent=step===6?'New encounter':'Confirm & next →';notice('');if(sel)document.querySelector(sel)?.focus({preventScroll:true});}
+function notice(t){$('notice').textContent=t}
+$('next').onclick=()=>{if(step===6){if(confirm('Clear all findings?'))reset();return}if(step<3){if(step===0&&pLevel()===null||step===1&&dLevel()===null||step===2&&rLevel()===null){notice('Review and confirm supporting documentation for each selected finding before continuing.');return}s.done[step]=true}step++;render()};$('back').onclick=()=>{if(step>0)step--;render()};$('study').onclick=()=>{study=!study;$('study').textContent='Decide first: '+(study?'on':'off');$('study').setAttribute('aria-pressed',study);render()};$('reset').onclick=()=>{if(confirm('Clear all findings?'))reset()};$('mode').onclick=()=>{quick=!quick;$('mode').textContent=quick?'Guided mode':'Quick mode';$('mode').setAttribute('aria-pressed',quick);render()};
+const refs=[...problems.map(x=>[x[0],x[2]]),...risks.map(x=>[x[0],x[2]]),['CBC','Complete blood count; generally one unique test.'],['CMP / BMP','Metabolic panel; count qualifying panel once. Avoid overlapping components.'],['ECG / EKG','Electrocardiogram; distinguish report review from own interpretation.'],['CT / MRI','Imaging; ordering and reviewing same test counts once.'],['Troponin','Cardiac injury marker; serial same test generally one unique test.'],['Morphine / fentanyl / hydromorphone','Controlled opioids; parenteral management can support High Risk.'],['Ketorolac / Toradol','Non-controlled NSAID; IV route alone does not establish High Risk.'],['Ondansetron / Zofran','Non-controlled antiemetic; prescription management generally Moderate.'],['Independent historian','Necessary supplementary or confirmatory history; multiple historians count as one item.'],['External discussion','Interactive discussion with qualifying external professional or appropriate source.'],...families.map(f=>[f[0],f[1].length?[...new Set(f[1])].join(' / '):f[0]==='Critical care'?'99291 / 99292':'99238 / 99239'])];
+function showRefs(){let q=$('search').value.toLowerCase();$('refs').innerHTML=refs.filter(x=>x.join(' ').toLowerCase().includes(q)).slice(0,q?40:8).map(x=>`<div class="ref"><b>${x[0]}</b><small>${x[1]}</small></div>`).join('')||'<p>No matching reference.</p>'}$('search').oninput=showRefs;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-click]');if(!b)return;const i=Number(b.dataset.i),a=b.dataset.click;
+if(a==='copy'){copy();return}
+if(a==='call'){s.mine[Number(b.dataset.key)]=i;render();return}
+if(a==='step')step=i;else{if(a==='add'){s.p.push(1);s.pe.push(false)}if(a==='remove'){s.p.splice(i,1);s.pe.splice(i,1)}s.done[0]=false}render()});
+document.addEventListener('change',e=>{const el=e.target,a=el.dataset.change;if(!a)return;const i=Number(el.dataset.i),k=el.dataset.key,v=el.value;
+if(a==='flag'){s[k]=el.checked;if(step===1){s.dataEvidence[k]=false;s.done[1]=false}}
+if(a==='count'){s[k]=Math.max(0,Math.min(100,Math.floor(Number(v)||0)));s.dataEvidence[k]=false;s.done[1]=false}
+if(a==='problem'){s.p[i]=Number(v);s.pe[i]=false;s.done[0]=false}
+if(a==='pe'){s.pe[i]=el.checked;s.done[0]=false}
+if(a==='de'){s.dataEvidence[k]=el.checked;s.done[1]=false}
+if(a==='re'){s.rEvidence[i]=el.checked;s.done[2]=false}
+if(a==='risk'){if(el.checked){if(!s.r.includes(i))s.r.push(i)}else{s.r=s.r.filter(x=>x!==i);delete s.rEvidence[i]}s.done[2]=false}
+if(a==='family'){s.family=v;s.eligible=false;s.time='';s.timeVerified=false;s.stayHours=''}
+if(a==='date')s.date=v
+if(a==='stay')s.stayHours=v
+if(a==='timeverified')s.timeVerified=el.checked
+if(a==='time'){s.time=v===''?'':Math.max(0,Math.floor(Number(v)));s.timeVerified=false}
+if(a==='payer')s.payer=v;
+if(a==='note'){s.note=v;return}
+if(a==='test'){const [n,f]=k.split(':');(s.t[n]??={})[f]=el.checked;s.dataEvidence.tests=false;s.done[1]=false}
+render()});
+
+var study=true;
+const TESTS=['CBC (with or without differential)','BMP','CMP','Urinalysis','Troponin','Lipid panel','HbA1c','TSH','PT / INR','Blood culture','ECG','Chest X-ray','CT','MRI','Ultrasound'];
+const NEWYEAR='Rule scope: educational 2026 E/M references only. Other service years are deliberately blocked, not guessed. Sources: AMA CPT E/M guidance and CMS Medicare MLN006764 (May 2026).';
+const TRAPS=[['The condition is only listed in history, or another clinician manages it and you did not evaluate or treat it.','A referral was made without any evaluation.','You are calling it chronic but it is not expected to last a year.','"Stable" but not at treatment goal: that is not stable for coding.'],
+['The same test was ordered and reviewed: it counts once.','A repeat of the same test (serial troponins) is still one unique test.','You bill the test or its interpretation yourself.','Pulse oximetry: it is not a test here.','A discussion through staff or chart notes only: it must be a direct two-way exchange.'],
+['A drug is only on the medication list, with no decision about it.','Hospital admission is mentioned but no real decision was weighed.','A DNR status already existed and no decision was made today.','Social factors are noted but did not limit diagnosis or treatment.']];
+function esc(t){return t.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';')}
+function counted(){return TESTS.filter((x,n)=>s.t[n]&&(s.t[n].o||s.t[n].r)&&!s.t[n].b)}
+function nTests(){return s.tests+counted().length}
+function picker(){const box=(n,f,label)=>`<label><input type="checkbox" data-change="test" data-key="${n}:${f}" ${s.t[n]?.[f]?'checked':''}> ${label}</label>`;
+let h='<h3>Tests</h3><div class="tests">'+TESTS.map((x,n)=>`<div class="test"><b>${x}</b>${box(n,'o','Ordered')}${box(n,'r','Reviewed')}${box(n,'b','I bill it')}</div>`).join('')+`</div><p><b>${counted().length}</b> listed test(s) count. Each counts once, however you tick it.</p>`;
+const c=counted();if(c.includes('BMP')&&c.includes('CMP'))h+='<div class="warn">BMP and CMP overlap. Confirm distinct qualifying tests; simply counting both may overstate the Data level.</div>';h+='<p class="note">Orders and reviews of one unique test count once. Same test repeated generally remains one unique test. A bundled panel is one test. Do not count tests the reporting provider separately reports under the applicable E/M rules.</p>';return h}
+function hide(i){return study&&s.mine[i]===null}
+function shown(i,v){return hide(i)?null:v}
+function verdict(i,v,names){if(v===null)return '<h3>Level: pending verification</h3><p>Select a qualifying criterion and confirm where the evidence was documented. Unverified choices cannot support an automatic result.</p>';
+if(study&&s.mine[i]===null)return `<h3>Your call</h3><p>Choose the level before seeing the tool's answer.</p><div class="calls">${names.map((n,k)=>`<button data-click="call" data-key="${i}" data-i="${k}">${n}</button>`).join('')}</div>`;
+let h=`<div class="result">${names[v]}</div>`;if(study)h+=`<p class="call">${s.mine[i]===v?'✓ Your call matches.':`✗ You chose ${names[s.mine[i]]}. Compare your reasoning with the criteria below.`}</p>`;
+if(i===0&&v<3)h+='<p>Higher levels depend on severity: check for documented worsening, systemic symptoms, uncertain prognosis or a threat to life or function.</p>';
+if(i===1)h+=`<p>${['For Low: any two tests or external notes, or an independent historian.','For Moderate, meet one: three items (tests, notes, historian), your own interpretation, or an external discussion.','For High: meet a second category.','Highest level reached.'][v]}</p>`;
+return h}
+function why(v,o){const n=['Problem','Data','Risk'];let h=`<p><b>Why ${L[o]}:</b> ${n.map((x,i)=>`${x} is ${(i===2?R:L)[v[i]]}`).join(', ')}. Two of the three must reach a level.</p>`;
+if(o<3)h+=`<p><b>For ${L[o+1]}</b> you would need two elements there. Below it now: ${n.filter((x,i)=>v[i]<o+1).join(', ')}. Only document and count what really happened.</p>`;return h}
+function traps(i){return `<details class="traps"><summary>Do not count it if…</summary><ul>${TRAPS[i].map(t=>`<li>${t}</li>`).join('')}</ul></details>`+(i===2?`<p class="rules">${NEWYEAR}</p>`:'')}
+function summary(){const v=values(),o=overall(),f=s.family===''?'Not selected':families[s.family][0],c=window.codes||[];
+return ['E/M study summary',`Encounter: ${f}`,`Problem: ${v[0]===null?'Pending':L[v[0]]} (${s.p.map(i=>problems[i][0]).join('; ')||'none'})`,`Data: ${v[1]===null?'Pending':L[v[1]]} (tests: ${counted().join(', ')||'none listed'}; other tests: ${s.tests}; note sources: ${s.notes}; historian: ${s.h?'yes':'no'}; interpretation: ${s.i?'yes':'no'}; discussion: ${s.d?'yes':'no'})`,`Risk: ${v[2]===null?'Pending':R[v[2]]} (${s.r.map(i=>risks[i][0]).join('; ')||'none'})`,`Overall MDM: ${o===null?'Incomplete':L[o]}`,`MDM code: ${c[0]??'not established'}`,`Time code: ${c[1]??'not established'}${s.time===''?'':` (${s.time} min)`}`,`Rule scope: 2026 educational reference only`].join('\n')}
+function copy(){const t=summary(),out=$('out');const manual=()=>{out.hidden=false;out.value=t;out.select();notice('Press Ctrl+C or Cmd+C to copy.')};
+navigator.clipboard?navigator.clipboard.writeText(t).then(()=>notice('Summary copied.'),manual):manual()}
+reset();showRefs();
+
+</script>
 </body>
 </html>
